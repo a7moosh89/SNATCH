@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SNATCH — Hottest Deals</title>
+<meta name="theme-color" content="#111111">
+<style>
+:root{--bg:#0b0b0b;--card:#141414;--fg:#f4f4f5;--muted:#a1a1aa;--brand:#22d3ee}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.6));backdrop-filter:blur(6px);padding:12px 16px;border-bottom:1px solid #1f1f1f}
+.brand{font-weight:800;letter-spacing:.4px;font-size:18px}
+.grid{display:grid;gap:12px;padding:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid #232323;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.media{aspect-ratio:16/10;width:100%;object-fit:cover;background:#111}
+.pad{padding:12px}
+.title{font-weight:700;line-height:1.2;font-size:16px;margin:0 0 6px}
+.meta{display:flex;gap:8px;color:var(--muted);font-size:12px}
+.badge{border:1px solid #2a2a2a;color:#a1a1aa;padding:2px 8px;border-radius:999px;font-size:11px}
+.price{display:flex;gap:10px;margin:10px 0;align-items:baseline}
+.sale{font-size:20px;font-weight:800;color:var(--brand)}
+.orig{text-decoration:line-through;color:#6b7280}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 14px;width:100%;background:var(--brand);color:#001218;font-weight:800;border-radius:10px;text-decoration:none}
+footer{color:#71717a;font-size:12px;text-align:center;padding:24px}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.install{font-size:12px;color:#9ca3af}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">SNATCH</div>
+    <div class="install">Share → Add to Home Screen</div>
+  </div>
+</header>
+<main>
+  <div id="grid" class="grid"></div>
+</main>
+<footer>We may earn a commission when you buy through our links. © <span id="yr"></span> SNATCH</footer>
+
+<script>
+const deals = [
+  {
+    id:"d1",
+    title:"Noise‑Canceling Headphones",
+    merchant:"AudioMax",
+    category:"Electronics",
+    price_original:199.99,
+    price_sale:89.99,
+    currency:"$",
+    image:"https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop",
+    affiliate_url:"https://example.com/deal/headphones?subid=snatch-d1",
+    ends_at:"2025-08-31T23:59:00Z",
+    verified:true
+  },
+  {
+    id:"d2",
+    title:"4K Streaming Stick",
+    merchant:"StreamBox",
+    category:"Electronics",
+    price_original:59.99,
+    price_sale:29.99,
+    currency:"$",
+    image:"https://images.unsplash.com/photo-1585079542156-2755d9c8affd?q=80&w=1200&auto=format&fit=crop",
+    affiliate_url:"https://example.com/deal/streamstick?subid=snatch-d2",
+    ends_at:"2025-08-20T23:59:00Z",
+    verified:true
+  },
+  {
+    id:"d3",
+    title:"Running Shoes",
+    merchant:"SwiftStep",
+    category:"Fashion",
+    price_original:129.00,
+    price_sale:64.50,
+    currency:"$",
+    image:"https://images.unsplash.com/photo-1528701800489-20be0ed1f97b?q=80&w=1200&auto=format&fit=crop",
+    affiliate_url:"https://example.com/deal/shoes?subid=snatch-d3",
+    ends_at:"2025-08-25T23:59:00Z",
+    verified:true
+  }
+];
+
+function fmt(n){try{return Number(n).toFixed(2)}catch{ return n }}
+function render(){
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const now = new Date();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  deals
+    .filter(x => !x.ends_at || new Date(x.ends_at) > now)
+    .sort((a,b)=> (b.verified===true)-(a.verified===true))
+    .forEach(x=>{
+      const discount = (x.price_original && x.price_sale) ? Math.round((1-(x.price_sale/x.price_original))*100) : null;
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `
+        <img class="media" src="${x.image}" alt="">
+        <div class="pad">
+          <div class="title">${x.title}</div>
+          <div class="meta">
+            <span class="badge">${x.category||'Deal'}</span>
+            ${x.verified ? '<span class="badge">Verified</span>' : ''}
+          </div>
+          <div class="price">
+            <div class="sale">${x.currency||''} ${fmt(x.price_sale)}</div>
+            ${x.price_original ? `<div class="orig">${x.currency||''} ${fmt(x.price_original)}</div>` : ''}
+            ${discount ? `<div class="badge">-${discount}%</div>` : ''}
+          </div>
+          <a class="btn" href="${x.affiliate_url}" rel="nofollow sponsored" target="_blank">Snatch it</a>
+        </div>`;
+      grid.appendChild(el);
+    })
+}
+render();
+</script>
+</body>
+</html>
